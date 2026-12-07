@@ -5,7 +5,8 @@ public final class RiftRoom {
     private static final int DOOR = 3;
     private static final int TABLE = 4;
     private static final int LIGHT_OFFSET = 3;
-    private static final int LIGHT_DEPTH = 3;
+    private static final int LIGHT_FROM = 1;
+    private static final int LIGHT_TO = 4;
 
     private RiftRoom() {
     }
@@ -13,7 +14,7 @@ public final class RiftRoom {
     public static void write(Tile[] column, int floorY, int depth, int offset, Dir away) {
         int base = floorY - Floors.MIN_Y;
         column[base] = Tile.FLOOR;
-        column[base + 5] = offset == LIGHT_OFFSET && depth == LIGHT_DEPTH ? Tile.LIGHT : Tile.CEILING;
+        column[base + 5] = offset == LIGHT_OFFSET && depth >= LIGHT_FROM && depth <= LIGHT_TO ? Tile.LIGHT : Tile.CEILING;
         if (offset == 0 || offset == Rift.ROOM_PERIOD - 1) {
             fill(column, base + 1, base + 4, Tile.WALL);
             return;

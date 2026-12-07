@@ -26,8 +26,9 @@ public final class Palette {
         return switch (tile.kind) {
             case AIR -> Blocks.AIR.getDefaultState();
             case BEDROCK -> Blocks.BEDROCK.getDefaultState();
-            case FILLER, FLOOR, CEILING -> Blocks.SANDSTONE.getDefaultState();
-            case WALL -> Blocks.BAMBOO_PLANKS.getDefaultState();
+            case FILLER, FLOOR -> Blocks.SANDSTONE.getDefaultState();
+            case CEILING -> Blocks.SMOOTH_SANDSTONE.getDefaultState();
+            case WALL -> Blocks.STRIPPED_BAMBOO_BLOCK.getDefaultState();
             case LIGHT -> Blocks.OCHRE_FROGLIGHT.getDefaultState();
             case STAIR -> Blocks.SANDSTONE_STAIRS.getDefaultState().with(StairsBlock.FACING, direction(tile.dir));
             case DOOR_LOWER -> door(tile.dir, DoubleBlockHalf.LOWER);

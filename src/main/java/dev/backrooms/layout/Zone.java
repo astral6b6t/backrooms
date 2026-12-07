@@ -6,9 +6,9 @@ public enum Zone {
     HALL(0.8),
     DARK(0.12);
 
-    private static final double HALL_SHARE = 0.15;
-    private static final double CORRIDOR_SHARE = 0.25;
-    private static final double DARK_SHARE = 0.12;
+    private static final double HALL_SHARE = 0.07;
+    private static final double CORRIDOR_SHARE = 0.5;
+    private static final double DARK_SHARE = 0.06;
 
     public final double lightChance;
 

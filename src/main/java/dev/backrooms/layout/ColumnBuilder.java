@@ -6,8 +6,10 @@ import java.util.Map;
 import java.util.Optional;
 
 public final class ColumnBuilder {
-    private static final int LIGHT_SPACING = 4;
-    private static final int LIGHT_OFFSET = 2;
+    private static final int STRIPE_SPACING = 8;
+    private static final int STRIPE_OFFSET = 4;
+    private static final int SEGMENT = 6;
+    private static final int SEGMENT_LIT = 4;
 
     private final long seed;
     private final RiftLookup rifts;
@@ -27,7 +29,8 @@ public final class ColumnBuilder {
         Rift rift = this.rifts.at(x, z);
         for (int floor = Floors.LOWEST; floor <= Floors.HIGHEST; floor++) this.writeFloor(column, floor, x, z, rift);
         this.openRiftEnds(column, x, z, rift);
-        for (int floor = Floors.LOWEST; floor < Floors.HIGHEST; floor++) this.writeStairs(column, floor, x, z);
+        for (int floor = Floors.BACKROOMS_LOWEST; floor < Floors.BACKROOMS_HIGHEST; floor++) this.writeStairs(column, floor, x, z);
+        if (rift != null && rift.within(x, z)) this.writeServiceStairs(column, x, z, rift);
         return column;
     }
 
@@ -42,7 +45,9 @@ public final class ColumnBuilder {
             case GAP -> this.writeGap(column, floorY, rift.isBridge(floor, x, z));
             case ROOM -> RiftRoom.write(column, floorY, rift.roomDepth(x, z), rift.roomOffset(x, z), rift.awayFromGap(x, z));
             case SERVICE -> this.writeBackrooms(column, floor, x, z, true);
-            case NONE -> this.writeBackrooms(column, floor, x, z, this.isCleared(floor, x, z));
+            case NONE -> {
+                if (Floors.isBackrooms(floor)) this.writeBackrooms(column, floor, x, z, this.isCleared(floor, x, z));
+            }
         }
     }
 
@@ -65,13 +70,16 @@ public final class ColumnBuilder {
             return;
         }
         for (int i = 1; i <= 4; i++) column[base + i] = Tile.AIR;
-        column[base + 5] = this.isLit(floor, x, z, plan.zone) ? Tile.LIGHT : Tile.CEILING;
+        column[base + 5] = this.isLit(floor, x, z, regionX, regionZ, plan.zone) ? Tile.LIGHT : Tile.CEILING;
     }
 
-    private boolean isLit(int floor, int x, int z, Zone zone) {
-        if (Math.floorMod(x, LIGHT_SPACING) != LIGHT_OFFSET || Math.floorMod(z, LIGHT_SPACING) != LIGHT_OFFSET) return false;
+    private boolean isLit(int floor, int x, int z, int regionX, int regionZ, Zone zone) {
+        boolean alongX = Hash.unit(this.seed, floor, regionX, regionZ, 41) < 0.5;
+        int along = alongX ? x : z;
+        int across = alongX ? z : x;
+        if (Math.floorMod(across, STRIPE_SPACING) != STRIPE_OFFSET || Math.floorMod(along, SEGMENT) >= SEGMENT_LIT) return false;
         if (Floors.isArrivalRoom(floor, x, z)) return true;
-        return Hash.unit(this.seed, floor, x, z, 9) < zone.lightChance;
+        return Hash.unit(this.seed, floor, across, Math.floorDiv(along, SEGMENT), 9) < zone.lightChance;
     }
 
     private boolean isCleared(int floor, int x, int z) {
@@ -88,11 +96,21 @@ public final class ColumnBuilder {
         Stairwell stairwell = this.stairwell(lowerFloor, Math.floorDiv(x, RegionPlan.SIZE), Math.floorDiv(z, RegionPlan.SIZE));
         if (stairwell == null) return;
         int step = stairwell.stepIndex(x, z);
-        if (step < 0) return;
+        if (step >= 0) placeStep(column, lowerFloor, step, stairwell.ascent());
+    }
+
+    private void writeServiceStairs(Tile[] column, int x, int z, Rift rift) {
+        for (int floor = Floors.LOWEST; floor < Floors.HIGHEST; floor++) {
+            int step = rift.serviceStep(floor, x, z);
+            if (step >= 0 && rift.part(floor + 1, x, z) == Rift.Part.SERVICE) placeStep(column, floor, step, rift.serviceAscent());
+        }
+    }
+
+    private static void placeStep(Tile[] column, int lowerFloor, int step, Dir ascent) {
         int base = Floors.floorY(lowerFloor) - Floors.MIN_Y;
         int stepIndex = base + 1 + step;
         for (int i = base + 1; i < stepIndex; i++) column[i] = Tile.FILLER;
-        column[stepIndex] = Tile.directed(Tile.Kind.STAIR, stairwell.ascent());
+        column[stepIndex] = Tile.directed(Tile.Kind.STAIR, ascent);
         for (int i = stepIndex + 1; i <= stepIndex + 4; i++) column[i] = Tile.AIR;
     }
 

@@ -71,6 +71,17 @@ public final class Rift {
         return floor == BRIDGE_FLOOR && along >= this.bridgeStart && along < this.bridgeStart + 3;
     }
 
+    public int serviceStep(int floor, int x, int z) {
+        if (floor < Floors.LOWEST || floor >= Floors.HIGHEST || this.part(floor, x, z) != Part.SERVICE) return -1;
+        int a = this.along(x, z) - this.serviceStairStart(floor);
+        if (a < 2 || a > Stairwell.STEPS + 1) return -1;
+        return a - 2;
+    }
+
+    public Dir serviceAscent() {
+        return Dir.along(this.alongX, true);
+    }
+
     public int roomDepth(int x, int z) {
         int across = this.across(x, z);
         if (this.isNearSide(x, z)) return SERVICE + ROOM_DEPTH - 1 - across;
@@ -87,6 +98,10 @@ public final class Rift {
 
     private boolean isNearSide(int x, int z) {
         return this.across(x, z) < ACROSS / 2;
+    }
+
+    private int serviceStairStart(int floor) {
+        return Math.floorMod(floor, 2) == 0 ? this.length / 4 : this.length * 3 / 4;
     }
 
     private int start(int floor) {

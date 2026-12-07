@@ -22,7 +22,7 @@ public final class Stairwell {
     }
 
     public static Stairwell of(long seed, int lowerFloor, int regionX, int regionZ, RiftLookup rifts) {
-        if (lowerFloor >= Floors.HIGHEST) return null;
+        if (!Floors.isBackrooms(lowerFloor) || lowerFloor >= Floors.BACKROOMS_HIGHEST) return null;
         if (Hash.unit(seed, lowerFloor, regionX, regionZ, 31) >= CHANCE) return null;
         boolean alongX = Hash.unit(seed, lowerFloor, regionX, regionZ, 32) < 0.5;
         boolean positive = Hash.unit(seed, lowerFloor, regionX, regionZ, 33) < 0.5;

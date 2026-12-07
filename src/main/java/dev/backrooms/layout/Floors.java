@@ -8,6 +8,8 @@ public final class Floors {
     public static final int BASE = 48;
     public static final int LOWEST = -18;
     public static final int HIGHEST = 44;
+    public static final int BACKROOMS_LOWEST = 0;
+    public static final int BACKROOMS_HIGHEST = 2;
     public static final int ARRIVAL = 0;
     public static final int ARRIVAL_X = 100;
     public static final int ARRIVAL_Z = 0;
@@ -22,6 +24,10 @@ public final class Floors {
 
     public static int floorAt(int y) {
         return Math.floorDiv(y - BASE, PERIOD);
+    }
+
+    public static boolean isBackrooms(int floor) {
+        return floor >= BACKROOMS_LOWEST && floor <= BACKROOMS_HIGHEST;
     }
 
     public static boolean isArrivalRoom(int floor, int x, int z) {
