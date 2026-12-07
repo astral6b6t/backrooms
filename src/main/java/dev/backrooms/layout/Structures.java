@@ -14,6 +14,7 @@ public final class Structures {
     private final Map<Long, Optional<PoolHall>> pools = new HashMap<>();
     private final Map<Long, Optional<Pit>> pits = new HashMap<>();
     private final Map<Long, Optional<Tunnel>> tunnels = new HashMap<>();
+    private final Map<Long, Optional<FlatExpanse>> flats = new HashMap<>();
 
     public Structures(long seed) {
         this.seed = seed;
@@ -26,6 +27,13 @@ public final class Structures {
     public PoolHall poolAt(int x, int z) {
         PoolHall pool = this.pool(PoolHall.cellOf(x), PoolHall.cellOf(z));
         return pool != null && pool.box.contains(x, z) ? pool : null;
+    }
+
+    public boolean isFlat(int x, int z) {
+        int cellX = FlatExpanse.cellOf(x);
+        int cellZ = FlatExpanse.cellOf(z);
+        FlatExpanse flat = this.flats.computeIfAbsent(Keys.of(0, cellX, cellZ), key -> Optional.ofNullable(FlatExpanse.of(this.seed, cellX, cellZ))).orElse(null);
+        return flat != null && flat.box.contains(x, z);
     }
 
     public Pit pitAt(int x, int z) {

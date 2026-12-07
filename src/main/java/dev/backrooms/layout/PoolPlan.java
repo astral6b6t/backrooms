@@ -11,12 +11,13 @@ public final class PoolPlan {
 
     private final boolean[] walls = new boolean[RegionPlan.SIZE * RegionPlan.SIZE];
 
-    public PoolPlan(long seed, int regionX, int regionZ) {
-        int[] cols = GridLines.split(seed, PLAN_KEY, regionX, regionZ, 0, NARROW_CHANCE);
-        int[] rows = GridLines.split(seed, PLAN_KEY, regionX, regionZ, 1, NARROW_CHANCE);
+    public PoolPlan(long seed, int layer, int regionX, int regionZ) {
+        int key = PLAN_KEY + layer;
+        int[] cols = GridLines.split(seed, key, regionX, regionZ, 0, NARROW_CHANCE);
+        int[] rows = GridLines.split(seed, key, regionX, regionZ, 1, NARROW_CHANCE);
         for (int j = 0; j < rows.length; j++) {
             for (int i = 0; i < cols.length; i++) {
-                long id = Hash.mix(seed, PLAN_KEY, regionX * 64L + i, regionZ * 64L + j, 91);
+                long id = Hash.mix(seed, key, regionX * 64L + i, regionZ * 64L + j, 91);
                 this.placeCell(id, cols[i], rows[j], GridLines.end(cols, i) - cols[i], GridLines.end(rows, j) - rows[j]);
             }
         }

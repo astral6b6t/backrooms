@@ -94,6 +94,7 @@ public final class ColumnBuilder {
 
     private boolean isCleared(int floor, int x, int z) {
         if (Floors.isArrivalRoom(floor, x, z)) return true;
+        if (floor == Floors.BACKROOMS_LOWEST && this.structures.isFlat(x, z)) return true;
         return this.coversStairs(floor, x, z) || this.coversStairs(floor - 1, x, z);
     }
 
