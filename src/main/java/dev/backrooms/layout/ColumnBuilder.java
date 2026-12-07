@@ -52,7 +52,7 @@ public final class ColumnBuilder {
         int floorY = Floors.floorY(floor);
         switch (part) {
             case GAP -> this.writeGap(column, floorY, rift.isBridge(floor, x, z));
-            case ROOM -> RiftRoom.write(column, floorY, rift.roomDepth(x, z), rift.roomOffset(x, z), rift.awayFromGap(x, z));
+            case ROOM -> RiftRoom.write(column, floorY, rift.roomDepth(x, z), rift.roomOffset(x, z), rift.awayFromGap(x, z), Darkness.isDark(this.seed, x, z));
             case SERVICE -> this.writeBackrooms(column, floor, x, z, true);
             case NONE -> {
                 if (Floors.isBackrooms(floor)) this.writeBackrooms(column, floor, x, z, this.isCleared(floor, x, z));
@@ -88,6 +88,7 @@ public final class ColumnBuilder {
         int across = alongX ? z : x;
         if (Math.floorMod(across, STRIPE_SPACING) != STRIPE_OFFSET || Math.floorMod(along, SEGMENT) >= SEGMENT_LIT) return false;
         if (Floors.isArrivalRoom(floor, x, z)) return true;
+        if (Darkness.isDark(this.seed, x, z)) return false;
         return Hash.unit(this.seed, floor, across, Math.floorDiv(along, SEGMENT), 9) < zone.lightChance;
     }
 

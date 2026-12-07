@@ -1,5 +1,8 @@
 package dev.backrooms.layout;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public final class PoolHall {
     private static final int GRID = 1024;
     private static final int OFFSET = GRID / 2;
@@ -7,11 +10,7 @@ public final class PoolHall {
     private static final double CHANCE = 0.5;
     private static final int MIN_SIZE = 160;
     private static final int MAX_SIZE = 240;
-    private static final int CELL = 12;
-    private static final int PILLAR = 2;
-    private static final double POOL_CHANCE = 0.45;
-    private static final double PARTITION_CHANCE = 0.2;
-    private static final int ARCH_HEIGHT = 9;
+    private static final int CANAL_DEPTH = 2;
     private static final int OPENING_PERIOD = 40;
     private static final int OPENING_WIDTH = 4;
     private static final int LIGHT_PERIOD = 6;
@@ -22,6 +21,7 @@ public final class PoolHall {
 
     public final Box box;
     private final long seed;
+    private final Map<Long, PoolPlan> plans = new HashMap<>();
 
     private PoolHall(long seed, Box box) {
         this.seed = seed;
@@ -43,49 +43,44 @@ public final class PoolHall {
     }
 
     public void write(Tile[] column, int x, int z) {
-        int lx = x - this.box.minX();
-        int lz = z - this.box.minZ();
         fill(column, BASIN_Y, FLOOR_Y, Tile.POOL_TILE);
         fill(column, FLOOR_Y + 1, ROOF_Y - 1, Tile.AIR);
-        column[ROOF_Y - Floors.MIN_Y] = isLight(lx, lz) ? Tile.POOL_LIGHT : Tile.POOL_TILE;
-        if (this.isPerimeter(lx, lz)) {
-            this.writePerimeter(column, lx, lz);
+        column[ROOF_Y - Floors.MIN_Y] = isLight(x, z) && !Darkness.isDark(this.seed, x, z) ? Tile.POOL_LIGHT : Tile.POOL_TILE;
+        if (this.isPerimeter(x, z)) {
+            this.writePerimeter(column, x, z);
             return;
         }
-        if (Math.floorMod(lx, CELL) < PILLAR && Math.floorMod(lz, CELL) < PILLAR) {
+        if (this.isWall(x, z)) {
             fill(column, FLOOR_Y + 1, ROOF_Y - 1, Tile.POOL_TILE);
             return;
         }
-        if (this.isPartition(lx, lz)) {
-            fill(column, FLOOR_Y + 1 + ARCH_HEIGHT, ROOF_Y - 1, Tile.POOL_TILE);
-            if (!this.isArch(lx, lz)) fill(column, FLOOR_Y + 1, FLOOR_Y + ARCH_HEIGHT, Tile.POOL_TILE);
-            return;
+        if (this.isCanal(x, z)) fill(column, FLOOR_Y - CANAL_DEPTH + 1, FLOOR_Y, Tile.WATER);
+    }
+
+    private boolean isCanal(int x, int z) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (this.isWall(x + dx, z + dz)) return false;
+            }
         }
-        this.writeWater(column, lx, lz);
+        return true;
     }
 
-    private void writeWater(Tile[] column, int lx, int lz) {
-        int ix = Math.floorMod(lx, CELL);
-        int iz = Math.floorMod(lz, CELL);
-        if (ix < PILLAR || iz < PILLAR || ix > CELL - 2 || iz > CELL - 2) return;
-        int cellX = Math.floorDiv(lx, CELL);
-        int cellZ = Math.floorDiv(lz, CELL);
-        if (!this.isInside(cellX, cellZ) || Hash.unit(this.seed, cellX, cellZ, this.box.minX(), 75) >= POOL_CHANCE) return;
-        int depth = Hash.range(this.seed, cellX, cellZ, this.box.minZ(), 76, 1, 3);
-        fill(column, FLOOR_Y - depth + 1, FLOOR_Y, Tile.WATER);
+    private boolean isWall(int x, int z) {
+        if (!this.box.contains(x, z) || this.isPerimeter(x, z)) return true;
+        int regionX = Math.floorDiv(x, RegionPlan.SIZE);
+        int regionZ = Math.floorDiv(z, RegionPlan.SIZE);
+        PoolPlan plan = this.plans.computeIfAbsent(Keys.of(0, regionX, regionZ), key -> new PoolPlan(this.seed, regionX, regionZ));
+        return plan.isWall(Math.floorMod(x, RegionPlan.SIZE), Math.floorMod(z, RegionPlan.SIZE));
     }
 
-    private boolean isInside(int cellX, int cellZ) {
-        return (cellX + 1) * CELL <= this.box.width() - 1 && (cellZ + 1) * CELL <= this.box.depth() - 1;
+    private boolean isPerimeter(int x, int z) {
+        return x == this.box.minX() || z == this.box.minZ() || x == this.box.maxX() || z == this.box.maxZ();
     }
 
-    private boolean isPerimeter(int lx, int lz) {
-        return lx == 0 || lz == 0 || lx == this.box.width() - 1 || lz == this.box.depth() - 1;
-    }
-
-    private void writePerimeter(Tile[] column, int lx, int lz) {
+    private void writePerimeter(Tile[] column, int x, int z) {
         fill(column, FLOOR_Y + 1, ROOF_Y - 1, Tile.POOL_TILE);
-        int along = lx == 0 || lx == this.box.width() - 1 ? lz : lx;
+        int along = x == this.box.minX() || x == this.box.maxX() ? z - this.box.minZ() : x - this.box.minX();
         int phase = Math.floorMod(along, OPENING_PERIOD);
         for (int floor = Floors.BACKROOMS_LOWEST; floor <= Floors.BACKROOMS_HIGHEST; floor++) {
             int start = 6 + 12 * (floor - Floors.BACKROOMS_LOWEST);
@@ -95,20 +90,8 @@ public final class PoolHall {
         }
     }
 
-    private boolean isPartition(int lx, int lz) {
-        boolean westLine = Math.floorMod(lx, CELL) == 0;
-        boolean northLine = Math.floorMod(lz, CELL) == 0;
-        if (westLine && Hash.unit(this.seed, Math.floorDiv(lx, CELL), Math.floorDiv(lz, CELL), 1, 77) < PARTITION_CHANCE) return true;
-        return northLine && Hash.unit(this.seed, Math.floorDiv(lx, CELL), Math.floorDiv(lz, CELL), 2, 77) < PARTITION_CHANCE;
-    }
-
-    private boolean isArch(int lx, int lz) {
-        int along = Math.floorMod(lx, CELL) == 0 ? Math.floorMod(lz, CELL) : Math.floorMod(lx, CELL);
-        return along >= 4 && along < 8;
-    }
-
-    private static boolean isLight(int lx, int lz) {
-        return Math.floorMod(lz, LIGHT_PERIOD) == 3 && Math.floorMod(lx, LIGHT_PERIOD) < LIGHT_ON;
+    private static boolean isLight(int x, int z) {
+        return Math.floorMod(z, LIGHT_PERIOD) == 3 && Math.floorMod(x, LIGHT_PERIOD) < LIGHT_ON;
     }
 
     private static void fill(Tile[] column, int fromY, int toY, Tile tile) {

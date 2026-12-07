@@ -77,6 +77,7 @@ public final class Tunnel {
 
     private boolean isLit(int t, int l) {
         if (l != 0 || Math.floorMod(t, LIGHT_SPACING) != 0) return false;
+        if (Darkness.isDark(this.seed, this.entranceX + this.dir.dx * t, this.entranceZ + this.dir.dz * t)) return false;
         double chance = Math.max(0.03, 0.9 * (1.0 - (double) t / this.length));
         return Hash.unit(this.seed, this.entranceX, this.entranceZ, t, 88) < chance;
     }
