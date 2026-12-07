@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "backrooms",
+  "version": "${version}",
+  "name": "Backrooms End",
+  "description": "Replaces the End with a full-height, multi-floor backrooms. Server-side only.",
+  "license": "ARR",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.backrooms.BackroomsMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
