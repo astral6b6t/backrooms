@@ -18,7 +18,10 @@ public final class Tile {
         CHAIR,
         TABLE_LEG,
         TABLE_TOP,
-        BRIDGE
+        BRIDGE,
+        POOL_TILE,
+        POOL_LIGHT,
+        WATER
     }
 
     public static final Tile AIR = new Tile(Kind.AIR, null);
@@ -31,6 +34,9 @@ public final class Tile {
     public static final Tile TABLE_LEG = new Tile(Kind.TABLE_LEG, null);
     public static final Tile TABLE_TOP = new Tile(Kind.TABLE_TOP, null);
     public static final Tile BRIDGE = new Tile(Kind.BRIDGE, null);
+    public static final Tile POOL_TILE = new Tile(Kind.POOL_TILE, null);
+    public static final Tile POOL_LIGHT = new Tile(Kind.POOL_LIGHT, null);
+    public static final Tile WATER = new Tile(Kind.WATER, null);
 
     private static final Map<Kind, Map<Dir, Tile>> DIRECTED = new EnumMap<>(Kind.class);
 

@@ -12,13 +12,13 @@ public final class ColumnBuilder {
     private static final int SEGMENT_LIT = 4;
 
     private final long seed;
-    private final RiftLookup rifts;
+    private final Structures structures;
     private final Map<Long, RegionPlan> plans = new HashMap<>();
     private final Map<Long, Optional<Stairwell>> stairwells = new HashMap<>();
 
     public ColumnBuilder(long seed) {
         this.seed = seed;
-        this.rifts = new RiftLookup(seed);
+        this.structures = new Structures(seed);
     }
 
     public Tile[] build(int x, int z) {
@@ -26,16 +26,25 @@ public final class ColumnBuilder {
         Arrays.fill(column, Tile.FILLER);
         column[0] = Tile.BEDROCK;
         column[Floors.HEIGHT - 1] = Tile.BEDROCK;
-        Rift rift = this.rifts.at(x, z);
+        Rift rift = this.structures.riftAt(x, z);
         for (int floor = Floors.LOWEST; floor <= Floors.HIGHEST; floor++) this.writeFloor(column, floor, x, z, rift);
         this.openRiftEnds(column, x, z, rift);
+        this.writeStructures(column, x, z);
         for (int floor = Floors.BACKROOMS_LOWEST; floor < Floors.BACKROOMS_HIGHEST; floor++) this.writeStairs(column, floor, x, z);
         if (rift != null && rift.within(x, z)) this.writeServiceStairs(column, x, z, rift);
+        for (Tunnel tunnel : this.structures.tunnelsAt(x, z)) tunnel.write(column, x, z);
         return column;
     }
 
     public Zone zoneAt(int floor, int x, int z) {
         return this.plan(floor, Math.floorDiv(x, RegionPlan.SIZE), Math.floorDiv(z, RegionPlan.SIZE)).zone;
+    }
+
+    private void writeStructures(Tile[] column, int x, int z) {
+        PoolHall pool = this.structures.poolAt(x, z);
+        if (pool != null) pool.write(column, x, z);
+        Pit pit = this.structures.pitAt(x, z);
+        if (pit != null) pit.write(column);
     }
 
     private void writeFloor(Tile[] column, int floor, int x, int z, Rift rift) {
@@ -129,6 +138,6 @@ public final class ColumnBuilder {
     }
 
     private Stairwell stairwell(int lowerFloor, int regionX, int regionZ) {
-        return this.stairwells.computeIfAbsent(Keys.of(lowerFloor, regionX, regionZ), key -> Optional.ofNullable(Stairwell.of(this.seed, lowerFloor, regionX, regionZ, this.rifts))).orElse(null);
+        return this.stairwells.computeIfAbsent(Keys.of(lowerFloor, regionX, regionZ), key -> Optional.ofNullable(Stairwell.of(this.seed, lowerFloor, regionX, regionZ, this.structures))).orElse(null);
     }
 }

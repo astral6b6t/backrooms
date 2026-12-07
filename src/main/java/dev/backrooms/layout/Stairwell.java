@@ -21,7 +21,7 @@ public final class Stairwell {
         this.minAcross = minAcross;
     }
 
-    public static Stairwell of(long seed, int lowerFloor, int regionX, int regionZ, RiftLookup rifts) {
+    public static Stairwell of(long seed, int lowerFloor, int regionX, int regionZ, Structures structures) {
         if (!Floors.isBackrooms(lowerFloor) || lowerFloor >= Floors.BACKROOMS_HIGHEST) return null;
         if (Hash.unit(seed, lowerFloor, regionX, regionZ, 31) >= CHANCE) return null;
         boolean alongX = Hash.unit(seed, lowerFloor, regionX, regionZ, 32) < 0.5;
@@ -33,7 +33,8 @@ public final class Stairwell {
         int originAlong = (alongX ? regionX : regionZ) * RegionPlan.SIZE;
         int originAcross = (alongX ? regionZ : regionX) * RegionPlan.SIZE;
         Stairwell stairwell = new Stairwell(lowerFloor, alongX, positive, originAlong + localAlong, originAcross + localAcross);
-        return stairwell.touchesRift(rifts) ? null : stairwell;
+        Box box = stairwell.bounds();
+        return structures.riftIntersects(box) || structures.poolIntersects(box.grow(1)) ? null : stairwell;
     }
 
     public boolean covers(int x, int z) {
@@ -54,15 +55,8 @@ public final class Stairwell {
         return Dir.along(this.alongX, this.positive);
     }
 
-    private boolean touchesRift(RiftLookup rifts) {
-        int[][] corners = {{0, 0}, {LENGTH - 1, 0}, {0, WIDTH - 1}, {LENGTH - 1, WIDTH - 1}};
-        for (int[] corner : corners) {
-            int x = this.worldX(corner[0], corner[1]);
-            int z = this.worldZ(corner[0], corner[1]);
-            Rift rift = rifts.at(x, z);
-            if (rift != null && rift.within(x, z)) return true;
-        }
-        return false;
+    private Box bounds() {
+        return Box.spanning(this.worldX(0, 0), this.worldZ(0, 0), this.worldX(LENGTH - 1, WIDTH - 1), this.worldZ(LENGTH - 1, WIDTH - 1));
     }
 
     private int worldX(int a, int c) {

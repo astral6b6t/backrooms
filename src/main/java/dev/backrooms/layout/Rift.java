@@ -50,6 +50,13 @@ public final class Rift {
         return rift.isNearArrival() ? null : rift;
     }
 
+    public Box bounds() {
+        int alongEnd = this.alongStart + this.length - 1;
+        int acrossEnd = this.acrossStart + ACROSS - 1;
+        if (this.alongX) return new Box(this.alongStart, this.acrossStart, alongEnd, acrossEnd);
+        return new Box(this.acrossStart, this.alongStart, acrossEnd, alongEnd);
+    }
+
     public boolean within(int x, int z) {
         int along = this.along(x, z);
         int across = this.across(x, z);

@@ -12,5 +12,6 @@ public class BackroomsMod implements ModInitializer {
     @Override
     public void onInitialize() {
         Registry.register(Registries.CHUNK_GENERATOR, Identifier.of(ID, "backrooms"), BackroomsChunkGenerator.CODEC);
+        EndViewDistance.register();
     }
 }

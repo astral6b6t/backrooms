@@ -37,6 +37,9 @@ public final class Palette {
             case TABLE_LEG -> Blocks.BIRCH_FENCE.getDefaultState();
             case TABLE_TOP -> Blocks.BIRCH_PRESSURE_PLATE.getDefaultState();
             case BRIDGE -> Blocks.SMOOTH_STONE.getDefaultState();
+            case POOL_TILE -> Blocks.SMOOTH_QUARTZ.getDefaultState();
+            case POOL_LIGHT -> Blocks.PEARLESCENT_FROGLIGHT.getDefaultState();
+            case WATER -> Blocks.WATER.getDefaultState();
         };
     }
 

@@ -14,6 +14,15 @@ public enum Dir {
         this.dz = dz;
     }
 
+    public Dir opposite() {
+        return switch (this) {
+            case NORTH -> SOUTH;
+            case SOUTH -> NORTH;
+            case WEST -> EAST;
+            case EAST -> WEST;
+        };
+    }
+
     public static Dir along(boolean alongX, boolean positive) {
         if (alongX) return positive ? EAST : WEST;
         return positive ? SOUTH : NORTH;
