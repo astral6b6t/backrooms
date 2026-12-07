@@ -28,7 +28,6 @@ public final class ColumnBuilder {
         for (int floor = Floors.LOWEST; floor <= Floors.HIGHEST; floor++) this.writeFloor(column, floor, x, z, rift);
         this.openRiftEnds(column, x, z, rift);
         for (int floor = Floors.LOWEST; floor < Floors.HIGHEST; floor++) this.writeStairs(column, floor, x, z);
-        removeFloatingCarpet(column);
         return column;
     }
 
@@ -61,12 +60,11 @@ public final class ColumnBuilder {
         int base = Floors.floorY(floor) - Floors.MIN_Y;
         column[base] = Tile.FLOOR;
         if (wall) {
-            for (int i = 1; i <= 4; i++) column[base + i] = i == 2 ? Tile.WALL_STRIPE : Tile.WALL;
+            for (int i = 1; i <= 4; i++) column[base + i] = Tile.WALL;
             column[base + 5] = Tile.CEILING;
             return;
         }
-        column[base + 1] = Tile.CARPET;
-        for (int i = 2; i <= 4; i++) column[base + i] = Tile.AIR;
+        for (int i = 1; i <= 4; i++) column[base + i] = Tile.AIR;
         column[base + 5] = this.isLit(floor, x, z, plan.zone) ? Tile.LIGHT : Tile.CEILING;
     }
 
@@ -93,7 +91,7 @@ public final class ColumnBuilder {
         if (step < 0) return;
         int base = Floors.floorY(lowerFloor) - Floors.MIN_Y;
         int stepIndex = base + 1 + step;
-        for (int i = base + 1; i < stepIndex; i++) column[i] = Tile.WALL;
+        for (int i = base + 1; i < stepIndex; i++) column[i] = Tile.FILLER;
         column[stepIndex] = Tile.directed(Tile.Kind.STAIR, stairwell.ascent());
         for (int i = stepIndex + 1; i <= stepIndex + 4; i++) column[i] = Tile.AIR;
     }
@@ -105,12 +103,6 @@ public final class ColumnBuilder {
         }
         if (rift.part(Floors.HIGHEST, x, z) == Rift.Part.GAP) {
             for (int i = Floors.floorY(Floors.HIGHEST) + Floors.PERIOD - Floors.MIN_Y; i < Floors.HEIGHT; i++) column[i] = Tile.AIR;
-        }
-    }
-
-    private static void removeFloatingCarpet(Tile[] column) {
-        for (int i = 1; i < column.length; i++) {
-            if (column[i] == Tile.CARPET && column[i - 1].isAir()) column[i] = Tile.AIR;
         }
     }
 

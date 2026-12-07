@@ -9,9 +9,7 @@ public final class Tile {
         BEDROCK,
         FILLER,
         FLOOR,
-        CARPET,
         WALL,
-        WALL_STRIPE,
         CEILING,
         LIGHT,
         STAIR,
@@ -27,9 +25,7 @@ public final class Tile {
     public static final Tile BEDROCK = new Tile(Kind.BEDROCK, null);
     public static final Tile FILLER = new Tile(Kind.FILLER, null);
     public static final Tile FLOOR = new Tile(Kind.FLOOR, null);
-    public static final Tile CARPET = new Tile(Kind.CARPET, null);
     public static final Tile WALL = new Tile(Kind.WALL, null);
-    public static final Tile WALL_STRIPE = new Tile(Kind.WALL_STRIPE, null);
     public static final Tile CEILING = new Tile(Kind.CEILING, null);
     public static final Tile LIGHT = new Tile(Kind.LIGHT, null);
     public static final Tile TABLE_LEG = new Tile(Kind.TABLE_LEG, null);

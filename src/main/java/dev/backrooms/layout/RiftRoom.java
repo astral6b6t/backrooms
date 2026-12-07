@@ -22,8 +22,7 @@ public final class RiftRoom {
             writeBackWall(column, base, offset, away);
             return;
         }
-        column[base + 1] = Tile.CARPET;
-        fill(column, base + 2, base + 4, Tile.AIR);
+        fill(column, base + 1, base + 4, Tile.AIR);
         if (offset == TABLE && depth == BACK - 2) {
             column[base + 1] = Tile.TABLE_LEG;
             column[base + 2] = Tile.TABLE_TOP;

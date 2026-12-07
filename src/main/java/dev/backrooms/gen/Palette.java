@@ -9,21 +9,27 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.util.math.Direction;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 public final class Palette {
+    private static final Map<Tile, BlockState> CACHE = new ConcurrentHashMap<>();
+
     private Palette() {
     }
 
     public static BlockState of(Tile tile) {
+        return CACHE.computeIfAbsent(tile, Palette::create);
+    }
+
+    private static BlockState create(Tile tile) {
         return switch (tile.kind) {
             case AIR -> Blocks.AIR.getDefaultState();
             case BEDROCK -> Blocks.BEDROCK.getDefaultState();
-            case FILLER, FLOOR -> Blocks.SMOOTH_SANDSTONE.getDefaultState();
-            case CARPET -> Blocks.YELLOW_CARPET.getDefaultState();
-            case WALL -> Blocks.YELLOW_TERRACOTTA.getDefaultState();
-            case WALL_STRIPE -> Blocks.CUT_SANDSTONE.getDefaultState();
-            case CEILING -> Blocks.SMOOTH_QUARTZ.getDefaultState();
+            case FILLER, FLOOR, CEILING -> Blocks.SANDSTONE.getDefaultState();
+            case WALL -> Blocks.BAMBOO_PLANKS.getDefaultState();
             case LIGHT -> Blocks.OCHRE_FROGLIGHT.getDefaultState();
-            case STAIR -> Blocks.SMOOTH_SANDSTONE_STAIRS.getDefaultState().with(StairsBlock.FACING, direction(tile.dir));
+            case STAIR -> Blocks.SANDSTONE_STAIRS.getDefaultState().with(StairsBlock.FACING, direction(tile.dir));
             case DOOR_LOWER -> door(tile.dir, DoubleBlockHalf.LOWER);
             case DOOR_UPPER -> door(tile.dir, DoubleBlockHalf.UPPER);
             case CHAIR -> Blocks.BIRCH_STAIRS.getDefaultState().with(StairsBlock.FACING, direction(tile.dir));
